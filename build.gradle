@@ -1,0 +1,53 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+group = 'dev.neoprotect'
+version = '1.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories.clear()
+repositories {
+    mavenLocal()
+    maven { url = uri('https://repo.huaweicloud.com/repository/maven/') }
+    maven { url = uri('https://mirrors.cloud.tencent.com/nexus/repository/maven-public/') }
+    maven { url = uri('https://maven.neoforged.net/releases/') }
+    maven { url = uri('https://maven.neoforged.net/mojang-meta/') }
+    maven { url = uri('https://libraries.minecraft.net/') }
+    mavenCentral()
+}
+
+neoForge {
+    enable {
+        version = '21.1.219'
+        disableRecompilation = true
+    }
+    mods {
+        neoprotect { sourceSet sourceSets.main }
+    }
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'minecraft'
+        }
+    }
+}
+
+// Keep the original nested JDBC driver and JarJar metadata in the distribution.
+dependencies {
+    runtimeOnly files('src/main/resources/META-INF/jarjar/sqlite-jdbc-3.46.1.3.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-parameters')
+}
+
+tasks.named('jar') {
+    from 'LICENSE'
+}
